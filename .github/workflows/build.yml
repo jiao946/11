@@ -1,1 +1,93 @@
+name: build-s15e
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
 
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-37" "build-tools;37.0.0" "cmake;3.22.1" "ndk;27.2.12479018"
+
+      - name: Fetch DirtyFrag upstream
+        run: git clone --depth 1 https://github.com/mitschud/DirtyFrag.git src
+
+      - name: Materialize 5.4.210 module
+        run: |
+          echo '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' | base64 -d | gunzip > dfroot-android11-5.4.ko
+          echo "63742fc5099026b850d2e8d08a9aa4cb23509863583a0c536e1cca4fd55586db  dfroot-android11-5.4.ko" | sha256sum -c -
+
+      - name: Add 5.4.210 module
+        run: |
+          set -e
+          KO=dfroot-android11-5.4.ko
+          DEST=src/app/src/main/jni/ko
+          mkdir -p "$DEST"
+          for f in android12-5.10 android13-5.10 android13-5.15 android14-5.15 \
+                   android14-6.1 android15-6.6 android16-6.12 android17-6.18; do
+            cp "$KO" "$DEST/dfroot-$f.ko"
+          done
+          cp "$KO" "$DEST/dfroot-android11-5.4.ko"
+          python3 - <<'PY'
+          import re, pathlib
+          root = pathlib.Path('src/app/src/main/jni')
+
+          h = root / 'ko_select.h'
+          s = h.read_text()
+          s = s.replace(
+              'extern char dfroot_ko_17_6_18_start[], dfroot_ko_17_6_18_end[];',
+              'extern char dfroot_ko_17_6_18_start[], dfroot_ko_17_6_18_end[];\n'
+              'extern char dfroot_ko_11_5_4_start[],  dfroot_ko_11_5_4_end[];')
+          s = s.replace(
+              '    {12,  5, 10, dfroot_ko_12_5_10_start,  dfroot_ko_12_5_10_end},',
+              '    {11,  5,  4, dfroot_ko_11_5_4_start,   dfroot_ko_11_5_4_end},\n'
+              '    {12,  5, 10, dfroot_ko_12_5_10_start,  dfroot_ko_12_5_10_end},')
+          h.write_text(s)
+
+          e = root / 'exp.c'
+          s = e.read_text()
+          anchor = ('    ".global dfroot_ko_17_6_18_start\\n.global dfroot_ko_17_6_18_end\\n"\n'
+                    '    "dfroot_ko_17_6_18_start:\\n.incbin \\"ko/dfroot-android17-6.18.ko\\"\\n'
+                    'dfroot_ko_17_6_18_end:\\n"')
+          assert anchor in s, 'exp.c anchor not found'
+          add = ('\n    ".global dfroot_ko_11_5_4_start\\n.global dfroot_ko_11_5_4_end\\n"\n'
+                 '    "dfroot_ko_11_5_4_start:\\n.incbin \\"ko/dfroot-android11-5.4.ko\\"\\n'
+                 'dfroot_ko_11_5_4_end:\\n"')
+          s = s.replace(anchor, anchor + add)
+          e.write_text(s)
+
+          c = root / 'CMakeLists.txt'
+          s = c.read_text()
+          s = s.replace('set(KO_FILES\n',
+                        'set(KO_FILES\n    "${JNI_DIR}/ko/dfroot-android11-5.4.ko"\n')
+          c.write_text(s)
+
+          g = pathlib.Path('src/app/build.gradle.kts')
+          s = g.read_text()
+          if 'ndkVersion' not in s:
+              s = s.replace('compileSdk = 37', 'compileSdk = 37\n    ndkVersion = "27.2.12479018"')
+              g.write_text(s)
+          print('patched ok')
+          PY
+          grep -n "11,  5,  4" src/app/src/main/jni/ko_select.h
+
+      - name: Build debug APK
+        run: cd src && chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dirtyfrag-s15e-apk
+          path: src/app/build/outputs/apk/debug/*.apk
