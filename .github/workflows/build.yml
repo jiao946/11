@@ -96,6 +96,15 @@ jobs:
           PY
           grep -n "11,  5,  4" src/app/src/main/jni/ko_select.h
 
+      - name: Generate signing keystore
+        run: |
+          cd src/app
+          keytool -genkeypair -v -keystore keystore.jks \
+            -storepass dirtyfrag -keypass dirtyfrag -alias dirtyfrag \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=dirtyfrag, OU=df, O=df, L=CN, ST=CN, C=CN" 2>&1 | tail -3
+          ls -l keystore.jks
+
       - name: Build debug APK
         run: cd src && chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
 
