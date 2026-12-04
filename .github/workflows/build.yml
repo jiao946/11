@@ -28,7 +28,7 @@ jobs:
           "$SM" --sdk_root="$SDK" "platforms;android-37" "build-tools;37.0.0" "cmake;3.22.1" "ndk;27.2.12479018" \
             || { echo "android-37 unavailable, falling back to 36";
                  "$SM" --sdk_root="$SDK" "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1" "ndk;27.2.12479018";
-                 sed -i 's/compileSdk = 37/compileSdk = 36/; s/targetSdk = 37/targetSdk = 36/' src/app/build.gradle.kts; }
+                 echo "SDK_FALLBACK=1" >> "$GITHUB_ENV"; }
 
       - name: Fetch DirtyFrag upstream
         run: git clone --depth 1 https://github.com/mitschud/DirtyFrag.git src
@@ -83,11 +83,15 @@ jobs:
                         'set(KO_FILES\n    "${JNI_DIR}/ko/dfroot-android11-5.4.ko"\n')
           c.write_text(s)
 
+          import os
           g = pathlib.Path('src/app/build.gradle.kts')
           s = g.read_text()
+          if os.environ.get('SDK_FALLBACK') == '1':
+              s = s.replace('compileSdk = 37', 'compileSdk = 36').replace('targetSdk = 37', 'targetSdk = 36')
           if 'ndkVersion' not in s:
-              s = s.replace('compileSdk = 37', 'compileSdk = 37\n    ndkVersion = "27.2.12479018"')
-              g.write_text(s)
+              s = s.replace('compileSdk = ', 'ndkVersion = "27.2.12479018"\n    compileSdk = ', 1)
+          g.write_text(s)
+          print('gradle patched, fallback=', os.environ.get('SDK_FALLBACK'))
           print('patched ok')
           PY
           grep -n "11,  5,  4" src/app/src/main/jni/ko_select.h
